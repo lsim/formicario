@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 
 const lower = defineModel<number>('lower', { required: true });
 const upper = defineModel<number>('upper', { required: true });
