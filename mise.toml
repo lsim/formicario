@@ -1,0 +1,10 @@
+[tools]
+node = "24"
+deno = "2"
+yarn = "1"
+just = "latest"
+
+[env]
+# Dev-only default; override in mise.local.toml (gitignored) if needed.
+JWT_ROOT_SECRET = "local dev secret"
+# RESEND_API_KEY = "..."  # set in mise.local.toml to actually send login mails

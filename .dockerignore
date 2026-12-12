@@ -1,0 +1,6 @@
+*
+!ants
+!backend
+backend/test
+backend/src/built-in-hashes.ts
+backend/src/auth/secret.txt

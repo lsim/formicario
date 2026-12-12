@@ -8,14 +8,6 @@
     "@std/expect": "jsr:@std/expect@^1.0.15",
     "jose": "npm:jose@6.0.10"
   },
-  "deploy": {
-    "project": "formicario",
-    "exclude": [
-      "**/node_modules"
-    ],
-    "include": [],
-    "entrypoint": "src/main.ts"
-  },
   "fmt": {
     "singleQuote": true
   }

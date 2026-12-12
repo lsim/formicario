@@ -2,3 +2,6 @@
 
 # Local mise overrides (secrets etc.)
 mise.local.toml
+
+# Docker compose secrets
+.env
