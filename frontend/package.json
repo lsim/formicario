@@ -13,7 +13,8 @@
     "type-check": "vue-tsc --build",
     "lint": "eslint .",
     "format": "prettier --write src/",
-    "cloc": "cloc --exclude-dir=node_modules,OldCImplementation,ants,.idea,dist ../"
+    "cloc": "cloc --exclude-dir=node_modules,OldCImplementation,ants,.idea,dist ../",
+    "arena": "vite-node scripts/arena.ts --"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.4",
