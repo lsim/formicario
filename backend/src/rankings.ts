@@ -68,7 +68,8 @@ async function getTeamsWithScores() {
 async function verifyParticipants(result: BattleResult) {
   const publications = await getPublications();
   for (const participant of result.participants) {
-    const builtInHash = builtInHashes[participant.teamId];
+    const builtInHash =
+      (builtInHashes as Record<string, string | undefined>)[participant.teamId];
     if (builtInHash) {
       if (builtInHash !== participant.codeHash) {
         throw Error(
@@ -111,7 +112,7 @@ async function postBattleResult(result: BattleResult) {
     console.error('Error verifying participants', e);
     return Err(
       'One ore more participants failed ranked battle verification: ' +
-        e.message,
+        (e instanceof Error ? e.message : String(e)),
       500,
     );
   }
@@ -137,7 +138,7 @@ export async function handleRankingsRequest(
     } else if (request.method === 'POST') {
       if (!user) return Err('Not authorized', 401);
       const json = await request.json();
-      const participants = json.participants.map((p) =>
+      const participants = json.participants.map((p: BattleParticipant) =>
         new BattleParticipant(
           p.teamId,
           p.teamName,
@@ -155,7 +156,11 @@ export async function handleRankingsRequest(
       battleResult.id = json.id;
       return postBattleResult(battleResult);
     }
+    return Err('Not found', 404);
   } catch (e) {
-    return Err('Internal server error: ' + e.stack, 500);
+    return Err(
+      'Internal server error: ' + (e instanceof Error ? e.stack : String(e)),
+      500,
+    );
   }
 }

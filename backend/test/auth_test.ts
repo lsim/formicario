@@ -1,4 +1,2 @@
-
 Deno.test('authTest', async () => {
-
 });

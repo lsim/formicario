@@ -62,7 +62,7 @@ export async function zip(data: string) {
   );
 }
 
-export async function unzip(archive: Uint8Array<ArrayBufferLike>) {
+export async function unzip(archive: Uint8Array<ArrayBuffer>) {
   const decoderStream = new TextDecoderStream();
   const decompressor = new DecompressionStream('gzip');
   const byteWriter = decompressor.writable.getWriter();

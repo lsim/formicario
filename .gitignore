@@ -1,1 +1,4 @@
 .idea/workspace.xml
+
+# Local mise overrides (secrets etc.)
+mise.local.toml

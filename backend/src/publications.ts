@@ -27,7 +27,7 @@ export async function getPublication(id: string) {
 
   if (!res.value) throw Error(`No publication found with id ${id}`);
 
-  res.value.code = await unzip(res.value.code as Uint8Array);
+  res.value.code = await unzip(res.value.code as Uint8Array<ArrayBuffer>);
 
   return res.value;
 }

@@ -1,5 +1,3 @@
-
-
 ## Tasks
 
 - `JWT_ROOT_SECRET="foo bar baz" deno task dev` to start the server
@@ -16,5 +14,3 @@ To deploy the app, run `deno deploy --production`.
 This will build the app and then deploy it to the cloud.
 
 ## TODO
-
-

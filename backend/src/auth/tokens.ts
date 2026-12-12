@@ -1,4 +1,4 @@
-import { JWTPayload, jwtVerify, SignJWT } from 'npm:jose@6.0.10';
+import { JWTPayload, jwtVerify, SignJWT } from 'jose';
 import { kv } from '../kv.ts';
 import { Err, Ok } from '../util.ts';
 import { sendMessage } from './mail.ts';
@@ -14,7 +14,7 @@ import { sendMessage } from './mail.ts';
  * - User authenticates against the bundle api with an Authorization: Bearer <token> http header
  * - Backend validates the token by checking the signature against the secret
  * - Backend extracts userId from the payload
- * */
+ */
 
 export class User {
   constructor(
@@ -41,7 +41,10 @@ It is not possible to specify months. 365.25 days is used as an alias for a year
 If the string is suffixed with "ago", or prefixed with a "-", the resulting time span gets subtracted from the
 current unix timestamp. A "from now" suffix can also be used for readability when adding to the current unix timestamp.
  */
-async function createJWT(payload: JWTPayload, expiration: string = '7d'): Promise<string> {
+async function createJWT(
+  payload: JWTPayload,
+  expiration: string = '7d',
+): Promise<string> {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -84,9 +87,15 @@ async function digestPassword(password: string) {
 
 const userByNameKey = (name: string) => ['users', name];
 const userByIdKey = (id: string) => ['users-by-id', id];
-const userByEmailKey = (email?: string) => ['users-by-email', email || 'no-email'];
+const userByEmailKey = (
+  email?: string,
+) => ['users-by-email', email || 'no-email'];
 
-async function registerUser(username: string, password: string, email?: string) {
+async function registerUser(
+  username: string,
+  password: string,
+  email?: string,
+) {
   const userNameKey = userByNameKey(username);
   const existingUserByName = await kv.get<User>(userNameKey);
   const userEmailKey = userByEmailKey(email);
@@ -133,17 +142,26 @@ async function sendRecoveryEmail(email: string, redirectHost: string) {
   if (!email) return Err('Email is required', 400);
   if (!redirectHost) return Err('Redirect host is required', 400);
 
-  const recoveryToken = await createJWT({ email}, '15m');
+  const recoveryToken = await createJWT({ email }, '15m');
   const link = `${redirectHost}#/password-reset/${recoveryToken}`;
   // Slow down to prevent abuse
-  await new Promise(resolve => setTimeout(resolve, 3000));
-  await sendMessage(email, 'Password recovery', `<a href="${link}">Click here to reset your password</a>`);
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  await sendMessage(
+    email,
+    'Password recovery',
+    `<a href="${link}">Click here to reset your password</a>`,
+  );
   return Ok('Recovery email sent');
 }
 
 async function resetPassword(newPassword: string, user: User) {
   const passwordDigest = await digestPassword(newPassword);
-  const newUser = new User(user.username, passwordDigest, user.userId, user.email);
+  const newUser = new User(
+    user.username,
+    passwordDigest,
+    user.userId,
+    user.email,
+  );
 
   // Update all three keys where the user is stored
   const userNameKey = userByNameKey(user.username);
@@ -163,7 +181,11 @@ async function resetPassword(newPassword: string, user: User) {
   return Ok(token);
 }
 
-export async function handleAuthRequest(request: Request, action: string, user: User | null) {
+export async function handleAuthRequest(
+  request: Request,
+  action: string,
+  user: User | null,
+) {
   if (request.method !== 'POST') {
     return Err('Method no allowed', 405);
   }

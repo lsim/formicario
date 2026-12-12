@@ -4,7 +4,9 @@
     "build-built-in-hashes": "deno run --allow-read --allow-write build/build-built-in-hashes.ts"
   },
   "imports": {
-    "@std/assert": "jsr:@std/assert@1"
+    "@std/assert": "jsr:@std/assert@1",
+    "@std/expect": "jsr:@std/expect@^1.0.15",
+    "jose": "npm:jose@6.0.10"
   },
   "deploy": {
     "project": "formicario",
@@ -15,8 +17,6 @@
     "entrypoint": "src/main.ts"
   },
   "fmt": {
-    "options": {
-      "singleQuote": true
-    }
+    "singleQuote": true
   }
 }
