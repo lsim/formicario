@@ -235,8 +235,8 @@ was shut down; its KV data was not migrated).
   `docker compose pull` + `up -d` every 5 minutes, so pushed images go live
   automatically. Changes to the compose files need a manual `git pull` on the
   server.
-- The KV database lives in the `kv-data` Docker volume (`/data` in the
-  container).
+- The KV database lives in `/opt/formicario/kv-data/` (bind-mounted to
+  `/data`; must be owned by uid 1993, the container's `deno` user).
 - Caddy (in Docker, its own compose project) terminates TLS and proxies
   `formicario.averysimonsen.dk` to `formicario:8088`. `compose.caddy.yaml` joins
   the backend to the `caddy_default` network with the alias `formicario`. Caddy

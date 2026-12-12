@@ -8,3 +8,6 @@ mise.local.toml
 
 # macOS
 .DS_Store
+
+# Backend KV data when running the container locally
+kv-data/

@@ -59,8 +59,11 @@ formicario.averysimonsen.dk {
 }
 ```
 
-The container stores its Deno KV database in the `kv-data` volume. Its port is
-also published on the server's `127.0.0.1:8088` for debugging.
+The container stores its Deno KV database in the `kv-data/` folder next to the
+compose files. Create it before the first start with
+`mkdir kv-data && sudo chown 1993:1993 kv-data` (1993 is the container's `deno`
+user). Its port is also published on the server's `127.0.0.1:8088` for
+debugging.
 
 To build and run the image locally instead, use `just docker-up`.
 

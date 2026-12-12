@@ -13,7 +13,5 @@ services:
       JWT_ROOT_SECRET: ${JWT_ROOT_SECRET:?set JWT_ROOT_SECRET in .env}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
     volumes:
-      - kv-data:/data
-
-volumes:
-  kv-data:
+      # Must be writable by the container's deno user: chown 1993:1993 kv-data
+      - ./kv-data:/data
