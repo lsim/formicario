@@ -1,7 +1,10 @@
-.idea/workspace.xml
+.idea/
 
 # Local mise overrides (secrets etc.)
 mise.local.toml
 
 # Docker compose secrets
 .env
+
+# macOS
+.DS_Store
