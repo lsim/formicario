@@ -195,12 +195,56 @@ The TypeScript implementation preserves core concepts while modernizing the appr
 
 ## Development Commands
 
-Based on the project structure, key commands should be:
-- `yarn dev` - Start development server
-- `yarn build` - Production build
-- `yarn type-check` - TypeScript validation
-- `yarn lint` - Code quality checking
-- `yarn test` - Unit tests
+Tools (node 24, deno 2, yarn 1, just) are pinned in `mise.toml`, which also sets
+a dev-only `JWT_ROOT_SECRET`. Put real secrets in `mise.local.toml` (gitignored).
+Run recipes from the repo root:
+
+- `just setup` - Install tools and frontend dependencies
+- `just dev` - Run backend (:8088) and frontend (:4243) together
+- `just backend` / `just frontend` - Run one of them
+- `just test` - Backend (`deno test`) and frontend (vitest) tests
+- `just check` - Frontend type-check + lint; backend `deno check`, `deno lint`,
+  `deno fmt --check`
+- `just build` - Production build of the frontend
+- `just docker-up` - Build and run the backend container locally
+
+The backend needs `src/built-in-hashes.ts` (gitignored), generated from `ants/`
+with `deno task build-built-in-hashes` in `backend/`.
+
+## Backend and Deployment
+
+**Backend (`backend/`):** Deno HTTP + WebSocket server on port 8088 storing
+users, publications and battle results in Deno KV. `KV_PATH` sets the database
+file (unset = Deno's default location). Env: `JWT_ROOT_SECRET` (required),
+`RESEND_API_KEY` (login/recovery emails).
+
+**Frontend:** built by `.github/workflows/ci.yml` and published to GitHub Pages
+(formicar.io). The backend address is compiled in from `frontend/.env`
+(`VITE_BACKEND_HOST=formicario.averysimonsen.dk`, `VITE_SSL_BACKEND=true`).
+
+**Backend hosting:** self-hosted on a physical Ubuntu server (Deno Deploy Classic
+was shut down; its KV data was not migrated).
+
+- `.github/workflows/backend-image.yml` checks and tests the backend on pushes to
+  `main` touching `backend/`, `ants/` or `.dockerignore`, then builds
+  `backend/Dockerfile` and pushes `ghcr.io/lsim/formicario-backend` (`latest` +
+  commit SHA). The package is public.
+- The server has the repo checked out at `/opt/formicario`, with a `.env` holding
+  the secrets and `COMPOSE_FILE=compose.yaml:compose.caddy.yaml`.
+- `deploy/formicario-update.{service,timer}` (systemd) runs
+  `docker compose pull` + `up -d` every 5 minutes, so pushed images go live
+  automatically. Changes to the compose files need a manual `git pull` on the
+  server.
+- The KV database lives in the `kv-data` Docker volume (`/data` in the
+  container).
+- Caddy (in Docker, its own compose project) terminates TLS and proxies
+  `formicario.averysimonsen.dk` to `formicario:8088`. `compose.caddy.yaml` joins
+  the backend to the `caddy_default` network with the alias `formicario`. Caddy
+  must be restarted after Caddyfile changes.
+- DNS is a Cloudflare-proxied CNAME. A Cloudflare 525 error means the
+  Cloudflare-to-Caddy TLS handshake failed (e.g. Caddy not serving the site).
+
+See `backend/README.md` for the one-time server setup steps.
 
 ## Performance Optimizations Implemented
 
