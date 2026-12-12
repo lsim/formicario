@@ -147,19 +147,18 @@ const fastestAvgWinTurns = computed(() =>
           <td>
             <span class="button is-static is-small_ name is-fullwidth">{{ team.name }}</span>
           </td>
-          <td><Trophy v-if="mostWins === team.numWins" />{{ team.numWins }}</td>
-          <td><Trophy v-if="fewestLosses === team.numLosses" />{{ team.numLosses }}</td>
+          <td>{{ team.numWins }}<Trophy v-if="mostWins === team.numWins" /></td>
+          <td>{{ team.numLosses }}<Trophy v-if="fewestLosses === team.numLosses" /></td>
           <td>
-            <Trophy v-if="bestWinLossRatio === team.winLossRatio" />
             {{ Math.round(team.winLossRatio * 100) }}%
+            <Trophy v-if="bestWinLossRatio === team.winLossRatio" />
           </td>
           <td>
-            <Trophy v-if="mostBeatenTeams === team.numBeatenTeams" />{{ team.numBeatenTeams }}
+            {{ team.numBeatenTeams }}<Trophy v-if="mostBeatenTeams === team.numBeatenTeams" />
           </td>
           <td>
-            <Trophy v-if="fastestAvgWinTurns === team.avgWinTurns" />{{
-              Math.round(team.avgWinTurns)
-            }}
+            {{ Math.round(team.avgWinTurns)
+            }}<Trophy v-if="fastestAvgWinTurns === team.avgWinTurns" />
           </td>
           <td>{{ team.authorName }}</td>
         </tr>
