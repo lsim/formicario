@@ -3,7 +3,8 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    image: formicario-backend
+    # Built and pushed by .github/workflows/backend-image.yml; `build` is for local builds
+    image: ghcr.io/lsim/formicario-backend:latest
     restart: unless-stopped
     # Only reachable locally; put a TLS reverse proxy in front (the frontend is served over https)
     ports:

@@ -1,0 +1,15 @@
+# Pulls the latest backend image and restarts the container if it changed.
+# Triggered by formicario-update.timer; see backend/README.md.
+[Unit]
+Description=Update formicario backend container
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Path to the formicario checkout (holding compose.yaml and .env)
+WorkingDirectory=/opt/formicario
+ExecStart=/usr/bin/docker compose pull --quiet backend
+ExecStart=/usr/bin/docker compose up -d --no-build backend
+ExecStart=-/usr/bin/docker image prune -f

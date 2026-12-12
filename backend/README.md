@@ -19,16 +19,37 @@ Or directly with Deno from this directory:
 
 ## Deploy
 
-The backend runs as a Docker container, built from the repo root with
-`backend/Dockerfile` and run with `compose.yaml`:
+On every push to `main` that touches the backend, the
+`.github/workflows/backend-image.yml` workflow tests the backend, builds
+`backend/Dockerfile` and pushes it to `ghcr.io/lsim/formicario-backend` (tagged
+`latest` and with the commit SHA). The server polls for new images with a
+systemd timer and restarts the container when one appears.
 
-1. Create `.env` in the repo root with `JWT_ROOT_SECRET=...` and (optionally,
+One-time server setup:
+
+1. Clone the repo to `/opt/formicario` (or edit `WorkingDirectory` in
+   `deploy/formicario-update.service`)
+2. Create `.env` in the repo root with `JWT_ROOT_SECRET=...` and (optionally,
    for login emails) `RESEND_API_KEY=...`
-2. Run `docker compose up -d --build` (or `just docker-up`)
+3. Install and start the update timer:
+   ```sh
+   sudo cp deploy/formicario-update.{service,timer} /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now formicario-update.timer
+   ```
+   The first run pulls the image and starts the container. Check it with
+   `systemctl list-timers formicario-update` and
+   `journalctl -u formicario-update`.
+
+The image on ghcr.io is private when first pushed. Either make the package
+public in its GitHub package settings, or run `docker login ghcr.io` on the
+server with a token that has the `read:packages` scope.
 
 The container listens on `127.0.0.1:8088` and stores its Deno KV database in the
 `kv-data` volume. Put a TLS reverse proxy in front of it that also forwards
 WebSocket upgrades (for `/subscribe`), and point `VITE_BACKEND_HOST` in
 `frontend/.env` at its domain.
+
+To build and run the image locally instead, use `just docker-up`.
 
 ## TODO
