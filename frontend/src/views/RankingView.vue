@@ -3,8 +3,10 @@ import useApiClient from '@/composables/api-client.ts';
 import { computed, ref } from 'vue';
 import type { ScoreAggregator } from '#shared/BattleResult.ts';
 import { useTeamStore } from '@/stores/teams.ts';
+import Trophy from '@/components/Trophy.vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { faTrophy } from '@fortawesome/free-solid-svg-icons';
+import { max, min } from 'lodash';
 
 const apiClient = useApiClient();
 
@@ -61,13 +63,23 @@ function sortBy(newSorting: Sorting) {
 
 const isAscending = computed(() => direction.value === 'asc');
 
-const strongestTeam = computed(() => {
-  const teams = Object.values(teamsWithScores.value);
-  return teams.sort((a, b) => {
-    if (a.winLossRatio === b.winLossRatio) return 0;
-    return a.winLossRatio > b.winLossRatio ? -1 : 1;
-  })[0].name;
-});
+const bestWinLossRatio = computed(() =>
+  max(Object.values(teamsWithScores.value).map((t) => t.winLossRatio)),
+);
+const mostWins = computed(() => max(Object.values(teamsWithScores.value).map((t) => t.numWins)));
+const fewestLosses = computed(() =>
+  min(Object.values(teamsWithScores.value).map((t) => t.numLosses)),
+);
+const mostBeatenTeams = computed(() =>
+  max(Object.values(teamsWithScores.value).map((t) => t.numBeatenTeams)),
+);
+const fastestAvgWinTurns = computed(() =>
+  min(
+    Object.values(teamsWithScores.value)
+      .map((t) => t.avgWinTurns)
+      .filter((n) => n > 0),
+  ),
+);
 </script>
 
 <template>
@@ -135,20 +147,20 @@ const strongestTeam = computed(() => {
           <td>
             <span class="button is-static is-small_ name is-fullwidth">{{ team.name }}</span>
           </td>
-          <td>{{ team.numWins }}</td>
-          <td>{{ team.numLosses }}</td>
+          <td><Trophy v-if="mostWins === team.numWins" />{{ team.numWins }}</td>
+          <td><Trophy v-if="fewestLosses === team.numLosses" />{{ team.numLosses }}</td>
           <td>
-            <span class="icon">
-              <font-awesome-icon
-                class="trophy"
-                :icon="faTrophy"
-                v-if="strongestTeam === team.name"
-              />
-            </span>
+            <Trophy v-if="bestWinLossRatio === team.winLossRatio" />
             {{ Math.round(team.winLossRatio * 100) }}%
           </td>
-          <td>{{ team.numBeatenTeams }}</td>
-          <td>{{ Math.round(team.avgWinTurns) }}</td>
+          <td>
+            <Trophy v-if="mostBeatenTeams === team.numBeatenTeams" />{{ team.numBeatenTeams }}
+          </td>
+          <td>
+            <Trophy v-if="fastestAvgWinTurns === team.avgWinTurns" />{{
+              Math.round(team.avgWinTurns)
+            }}
+          </td>
           <td>{{ team.authorName }}</td>
         </tr>
       </tbody>
@@ -181,24 +193,6 @@ const strongestTeam = computed(() => {
   .name {
     background-color: var(--team-color) !important;
     color: var(--contrasting-color) !important;
-  }
-
-  svg.trophy * {
-    fill: gold;
-
-    animation: grow 5s ease-in-out infinite;
-    transform-origin: center;
-    @keyframes grow {
-      0% {
-        transform: scale(1);
-      }
-      10% {
-        transform: scale(2) rotate(-10deg);
-      }
-      25% {
-        transform: scale(1);
-      }
-    }
   }
 }
 </style>
