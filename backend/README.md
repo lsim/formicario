@@ -29,8 +29,13 @@ One-time server setup:
 
 1. Clone the repo to `/opt/formicario` (or edit `WorkingDirectory` in
    `deploy/formicario-update.service`)
-2. Create `.env` in the repo root with `JWT_ROOT_SECRET=...` and (optionally,
-   for login emails) `RESEND_API_KEY=...`
+2. Create `.env` in the repo root:
+   ```sh
+   JWT_ROOT_SECRET=...
+   RESEND_API_KEY=...  # optional, for login emails
+   # Join Caddy's Docker network (see compose.caddy.yaml)
+   COMPOSE_FILE=compose.yaml:compose.caddy.yaml
+   ```
 3. Install and start the update timer:
    ```sh
    sudo cp deploy/formicario-update.{service,timer} /etc/systemd/system/
@@ -45,10 +50,17 @@ The image on ghcr.io is private when first pushed. Either make the package
 public in its GitHub package settings, or run `docker login ghcr.io` on the
 server with a token that has the `read:packages` scope.
 
-The container listens on `127.0.0.1:8088` and stores its Deno KV database in the
-`kv-data` volume. Put a TLS reverse proxy in front of it that also forwards
-WebSocket upgrades (for `/subscribe`), and point `VITE_BACKEND_HOST` in
-`frontend/.env` at its domain.
+The backend is served at `formicario.averysimonsen.dk` by Caddy (already in
+Docker on the server), which handles TLS and WebSocket upgrades:
+
+```
+formicario.averysimonsen.dk {
+  reverse_proxy formicario:8088
+}
+```
+
+The container stores its Deno KV database in the `kv-data` volume. Its port is
+also published on the server's `127.0.0.1:8088` for debugging.
 
 To build and run the image locally instead, use `just docker-up`.
 

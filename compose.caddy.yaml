@@ -1,0 +1,15 @@
+# Server-only: joins the backend to Caddy's Docker network (caddy_default) and
+# makes it resolvable as "formicario", so Caddy can proxy to formicario:8088.
+# Enable it with COMPOSE_FILE=compose.yaml:compose.caddy.yaml in .env.
+services:
+  backend:
+    networks:
+      default:
+      caddy:
+        aliases:
+          - formicario
+
+networks:
+  caddy:
+    name: caddy_default
+    external: true
